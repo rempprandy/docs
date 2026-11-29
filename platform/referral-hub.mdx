@@ -16,14 +16,14 @@ Two tiers, calculated in **basis points** of the net purchase price:
 
 ```mermaid
 flowchart BT
-    C["Carol activates a $79 plan"] -->|5% = $3.95| B[Bob referred Carol]
-    B -->|2% = $1.58| A[Alice referred Bob]
+    C["Carol activates a $89 plan"] -->|5% = $4.45| B[Bob referred Carol]
+    B -->|2% = $1.78| A[Alice referred Bob]
 ```
 
 Affiliate commissions are funded directly from platform margins, never deducted from what the purchaser pays.
 
 <Info>
-Rates are calculated in integer basis points rather than floating-point decimals to guarantee exact decimal accounting (for example, 5% of $29 equals exactly $1.45). All ledger amounts adhere to fixed-precision decimal arithmetic.
+Rates are calculated in integer basis points rather than floating-point decimals to guarantee exact decimal accounting (for example, 5% of $39 equals exactly $1.95). All ledger amounts adhere to fixed-precision decimal arithmetic.
 </Info>
 
 ## Commission is paid on purchases, never on deposits
@@ -36,7 +36,7 @@ This is an essential security principle of the BlackQuant affiliate structure:
 **Purchases represent earned platform revenue.** Only verified subscription plan activations and permanent add-on purchases generate affiliate payouts.
 </Danger>
 
-For example: an account that deposits $100,000 without activating a plan generates zero commission. An account that activates a $79 Growth plan generates $3.95 for their Tier 1 sponsor and $1.58 for their Tier 2 sponsor.
+For example: an account that deposits $100,000 without activating a plan generates zero commission. An account that activates a $89 Growth plan generates $4.45 for their Tier 1 sponsor and $1.78 for their Tier 2 sponsor.
 
 ## Your affiliate referral code
 
