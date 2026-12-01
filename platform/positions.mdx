@@ -81,6 +81,24 @@ All Smart Executor actions settle on decentralized blockchains. You can cross-re
 Independent verification is a foundational principle of decentralized execution. If any dashboard metric appears inconsistent with on-chain state, the blockchain record is the ultimate source of truth.
 </Info>
 
+## Automated Risk Management and Loss Mitigation Framework
+
+When a trade does not perform as anticipated, BlackQuant's Smart Executor operates within a predefined risk-management framework designed to protect traders' capital, limit exposure, and prevent uncontrolled losses.
+
+The system continuously monitors market conditions, execution performance, and portfolio exposure, enabling it to respond to adverse developments through a series of automated protective measures:
+
+* **Pre-execution validation**: Rejecting trades that no longer meet the required profitability, liquidity, or risk thresholds.
+* **Automated loss protection**: Enforcing predefined stop-loss and maximum exposure limits to prevent losses from exceeding acceptable levels.
+* **Dynamic risk adjustment**: Reducing position sizes when market conditions deteriorate or the probability of a successful outcome declines.
+* **Emergency suspension**: Activating circuit breakers to halt further trading when abnormal market conditions, execution failures, or system irregularities are detected.
+* **Execution integrity**: Preventing duplicate transactions and ensuring that failed or pending transactions are properly assessed before further action.
+* **Strategy reassessment**: Suspending or adjusting trading activities when the underlying assumptions of a strategy are no longer valid.
+* **Transparent reporting**: Recording all protective actions and trade outcomes to ensure accountability, traceability, and continuous system improvement.
+
+<Info>
+The objective is to ensure that the Smart Executor does not blindly pursue trading opportunities when conditions become unfavorable, but instead prioritizes capital preservation, controlled exposure, and disciplined execution.
+</Info>
+
 ## Risk Guard
 
 The **Risk Guard** [add-on](/billing/add-ons) provides an automated stop-out mechanism triggered at a pre-set drawdown threshold.

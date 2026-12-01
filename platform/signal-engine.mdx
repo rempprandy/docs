@@ -71,6 +71,27 @@ Signals are segmented into dynamic conviction tiers based on real-time multi-fac
 
 This systematic ranking ensures that higher engine confidence correlates with higher realized win rates in live trading conditions.
 
+## Pre-fire signal conditions and threshold calculations
+
+### Predefined conditions before firing a signal
+
+Before the Signal Engine emits any live signal, an asset and strategy setup must pass a strict sequence of deterministic checks evaluated strictly on closed market bars:
+
+1. **Bar Closure & Data Integrity**: Indicators evaluate only on closed bars with verified on-chain or order book prints (`tx` or `trade-id`). Unconfirmed intra-bar spikes are ignored to prevent premature false signals.
+2. **Primary Directional Trigger**: The strategy's core technical condition must be satisfied cleanly (for example, `>62%` taker buy dominance in `orderflow`, an EMA 9/21 cross aligned with EMA 50 higher-timeframe slope in `momentum`, or a `2.2-sigma` Bollinger breach with RSI `<32` or `>68` in `reversion`).
+3. **Participation & Liquidity Confirmation**: Volume and trade count must clear baseline participation minimums relative to the 20-period average so illiquid noise and thin order books are filtered out before scoring.
+4. **Momentum & Anti-Trend Filters**: Oscillators such as RSI headroom and 20-bar slope filters verify that the move is not entering at cyclical exhaustion or fading a runaway directional trend.
+5. **Minimum Statistical & Calibration Gate**: Signals whose calibrated expected edge falls near a 50% coin flip or lacks valid risk-reward separation are declined (`skipped`) rather than promoted to actionable execution.
+6. **Per-Pair Cooldown Window**: Strategy-specific cooldown timers (6 to 30 minutes) prevent repeated duplicate signals from firing on consecutive bars during choppy consolidation.
+
+### How risk boundaries and statistical thresholds are calculated
+
+* **ATR-Scaled Risk Boundaries (TP / SL)**: Take-profit (`tp`) and stop-loss (`sl`) levels are never fixed percentages. They are computed dynamically at signal open from the asset's **Average True Range (ATR)** multiplied by strategy-specific coefficients (ranging from `1.0x to 1.5x ATR` for stop-loss and `1.6x to 3.0x ATR` for take-profit). This adapts risk distance to real-time market volatility and maintains a positive target risk-reward ratio (`rr`). Each signal also carries a fixed maximum bar expiration window (`barsHeld` limit) if neither level is hit.
+* **Weighted Component Score (`0 to 100`)**: Each strategy breaks market state into four normalized sub-metrics (such as taker imbalance, participation rate, higher-timeframe slope, and ATR magnitude), weighted to sum to 10 total points (for example weights `4 + 3 + 2 + 1` or `3 + 3 + 2 + 2`). The weighted sum yields the immutable raw confidence score.
+* **Out-of-Sample Empirical Calibration**: Raw confidence scores are grouped into score buckets (such as `70-75`, `75-80`, `80+`) and calibrated strictly against historical resolved trade outcomes (`tp_hit` vs `sl_hit`). Calibration uses point-in-time resolved history so future outcomes never leak backward into earlier estimates.
+* **90% Bayesian Credible Intervals**: For every win rate and calibration bin, the engine computes a 90% Bayesian credible interval `[low, high]` from `wins` over `resolved` trades. Small sample counts produce wide intervals indicating uncertainty, while deep sample counts narrow the interval.
+* **Calibration Diagnostics (ECE & Brier Score)**: Expected Calibration Error (ECE) measures how closely predicted confidence matches realized win rates per bin, while raw vs. calibrated Brier scores verify out-of-sample predictive accuracy. Only setups with positive mathematical expectancy (`Expectancy % = WinRate * AvgWin - LossRate * AvgLoss`) qualify as Tier 1 or Tier 2 execution candidates.
+
 ## Institutional capital allocation & risk architecture
 
 Every execution model optimizes capital allocation dynamically based on verified empirical edge, risk boundaries, and on-chain pool depth:

@@ -83,6 +83,20 @@ Yes. The Yield Farmer dashboard includes an instant Compounding Mode toggle. You
 <Accordion title="What is the automated fail-safe protection on Smart Executors?">
 Smart Executors operate under delegated session keys (ERC-4337) with strict user-defined risk limits. If an out-of-band market anomaly occurs (such as abnormal pool slippage, sudden liquidity dry-up, or unwhitelisted pair rebalancing), execution halts immediately and requires explicit one-click user re-authorization.
 </Accordion>
+
+<Accordion title="What precautionary measures does a Smart Executor take if a trade goes against plan or incurs losses?">
+When a trade does not perform as anticipated, our Smart Executor operates within an **Automated Risk Management and Loss Mitigation Framework** designed to protect capital, limit exposure, and prevent uncontrolled losses. The system continuously monitors market conditions, execution performance, and portfolio exposure through seven automated protective measures:
+
+* **Pre-execution validation**: Rejecting trades that no longer meet required profitability, liquidity, or risk thresholds.
+* **Automated loss protection**: Enforcing predefined stop-loss and maximum exposure limits to prevent losses from exceeding acceptable levels.
+* **Dynamic risk adjustment**: Reducing position sizes when market conditions deteriorate or the probability of a successful outcome declines.
+* **Emergency suspension**: Activating circuit breakers to halt further trading when abnormal market conditions, execution failures, or system irregularities are detected.
+* **Execution integrity**: Preventing duplicate transactions and ensuring that failed or pending transactions are properly assessed before further action.
+* **Strategy reassessment**: Suspending or adjusting trading activities when the underlying assumptions of a strategy are no longer valid.
+* **Transparent reporting**: Recording all protective actions and trade outcomes to ensure accountability, traceability, and continuous system improvement.
+
+The objective is to ensure the Smart Executor prioritizes capital preservation, controlled exposure, and disciplined execution rather than pursuing trades when conditions turn unfavorable. See [Positions](/platform/positions#automated-risk-management-and-loss-mitigation-framework).
+</Accordion>
 </AccordionGroup>
 ## Deposits & Treasury
 
@@ -135,6 +149,24 @@ It indicates that the historical observed win rate is 75%, and there is 90% stat
 
 <Accordion title="Does the Signal Engine trade autonomously without user configuration?">
 No. The Signal Engine is architecturally separated from order placement. It measures feeds and publishes statistical insights. Trades only execute when you configure manual trades or launch an authorized Smart Executor.
+</Accordion>
+
+<Accordion title="What predefined conditions must be met before the Signal Engine fires a signal?">
+Every potential trade signal must clear deterministic checks on **closed bars** before firing:
+1. **Verified Data & Bar Closure**: Only confirmed closed-bar price and liquidity prints (`tx` or `trade-id`) are evaluated to avoid intra-bar noise.
+2. **Primary Strategy Trigger**: The strategy's core quantitative setup must trigger cleanly (for example, `>62%` taker dominance in Orderflow, EMA 9/21 crossover aligned with higher-timeframe EMA 50 in Momentum, or 2.2-sigma Bollinger band extension with RSI extremes in Reversion).
+3. **Volume & Liquidity Participation**: Trade count and bar volume must meet baseline thresholds relative to the 20-period moving average so thin, illiquid moves are rejected.
+4. **Exhaustion & Trend Filters**: RSI headroom and multi-timeframe slope checks block counter-trend traps or overextended entries.
+5. **Statistical Edge Filter**: Setups whose calibrated win probability offers no meaningful edge over a coin flip are declined rather than published for sizing.
+6. **Cooldown Enforcement**: Mandatory per-pair cooldown windows (6 to 30 minutes) prevent repeated triggers on overlapping bars.
+</Accordion>
+
+<Accordion title="How are risk boundaries and statistical thresholds calculated?">
+Risk and statistical thresholds combine volatility-adjusted geometry with out-of-sample Bayesian validation:
+* **ATR-Scaled Stop-Loss & Take-Profit**: Targets are calculated dynamically from the asset's Average True Range (ATR) using fixed strategy multipliers (`1.0x to 1.5x ATR` for stop-loss and `1.6x to 3.0x ATR` for take-profit), enforcing positive risk-reward separation and bounded holding windows.
+* **Weighted Multi-Factor Score**: Four strategy-specific sub-scores are normalized and summed by fixed weights totaling 10 points (e.g., `4+3+2+1`) to produce a `0 to 100` raw confidence score.
+* **90% Bayesian Credible Intervals**: Calculated directly from resolved wins divided by resolved signals (`wins / resolved`), giving a `[low, high]` interval that widens with small sample sizes and tightens as sample depth grows.
+* **Out-of-Sample Calibration & Expectancy**: Confidence bins are tracked via reliability curves, Expected Calibration Error (ECE), and Brier score comparisons so sizing weights reflect historically verified edge rather than uncalibrated raw scores.
 </Accordion>
 </AccordionGroup>
 ## Still have questions?
